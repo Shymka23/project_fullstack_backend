@@ -1,4 +1,5 @@
 import createHttpError from 'http-errors';
+import { verifyUploadedImage, removeTemporaryUpload } from './upload.js';
 
 export default function validateAvatar(schema) {
   return async (req, res, next) => {
@@ -9,9 +10,12 @@ export default function validateAvatar(schema) {
           abortEarly: false,
         },
       );
+      await verifyUploadedImage(req.file);
       next();
     } catch (err) {
-      const error = createHttpError(400, {
+      await removeTemporaryUpload(req.file);
+      if (err.status) return next(err);
+      const error = createHttpError(400, 'Bad Request', {
         errors: err.details,
       });
       next(error);

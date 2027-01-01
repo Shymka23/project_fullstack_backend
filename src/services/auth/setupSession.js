@@ -20,7 +20,7 @@ const setupSession = (res, session) => {
     const common = {
         httpOnly: true,
         sameSite: 'lax',
-        secure: false,
+        secure: process.env.NODE_ENV === 'production',
     };
     
     res.cookie("accessToken", session.accessToken, {

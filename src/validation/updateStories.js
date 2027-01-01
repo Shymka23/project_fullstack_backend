@@ -33,7 +33,7 @@ export const updateStorySchema = Joi.object({
       if (!isValidObjectId(value)) {
         return helper.message('Category id should be a valid mongo id');
       }
-      return true;
+      return value;
     })
     .required(),
 });

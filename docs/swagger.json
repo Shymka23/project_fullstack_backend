@@ -205,10 +205,10 @@
             "description": "Successfully logged in an user and set authentication cookies",
             "headers": {
               "Set-Cookie": {
-                "description": "HTTP-only cookie with session or refresh token. Example: `Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=None`\n",
+                "description": "HTTP-only cookie with session or refresh token. Example: `Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Lax`\n",
                 "schema": {
                   "type": "string",
-                  "example": "sessionId=abc123; HttpOnly; Secure; SameSite=None"
+                  "example": "sessionId=abc123; HttpOnly; Secure; SameSite=Lax"
                 }
               }
             },
@@ -276,9 +276,6 @@
           },
           "401": {
             "$ref": "#/components/responses/401"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
           },
           "500": {
             "$ref": "#/components/responses/500"
@@ -976,6 +973,12 @@
           },
           "404": {
             "description": "User not found"
+          },
+          "413": {
+            "description": "Image exceeds the 500 KiB upload limit"
+          },
+          "415": {
+            "description": "Unsupported image type or invalid image signature"
           }
         }
       }
@@ -1844,6 +1847,12 @@
           "401": {
             "$ref": "#/components/responses/401"
           },
+          "413": {
+            "description": "Image exceeds the 2 MiB upload limit"
+          },
+          "415": {
+            "description": "Unsupported image type or invalid image signature"
+          },
           "500": {
             "$ref": "#/components/responses/500"
           }
@@ -2010,6 +2019,12 @@
           "404": {
             "$ref": "#/components/responses/404byId"
           },
+          "413": {
+            "description": "Image exceeds the 2 MiB upload limit"
+          },
+          "415": {
+            "description": "Unsupported image type or invalid image signature"
+          },
           "500": {
             "$ref": "#/components/responses/500"
           }
@@ -2077,9 +2092,6 @@
                           "type": {
                             "type": "string",
                             "example": "string.min"
-                          },
-                          "context": {
-                            "type": "object"
                           }
                         }
                       }

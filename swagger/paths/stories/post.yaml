@@ -57,3 +57,7 @@ responses:
     $ref: '../../components/responses/401.yaml'
   '500':
     $ref: '../../components/responses/500.yaml'
+  '413':
+    description: Image exceeds the 2 MiB upload limit
+  '415':
+    description: Unsupported image type or invalid image signature

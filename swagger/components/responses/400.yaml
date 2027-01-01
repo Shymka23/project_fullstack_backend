@@ -39,5 +39,3 @@ content:
                   type:
                     type: string
                     example: 'string.min'
-                  context:
-                    type: object

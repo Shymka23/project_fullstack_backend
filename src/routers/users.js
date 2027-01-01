@@ -4,7 +4,7 @@ import { updateUserProfileCntrl } from '../controllers/users/updateUserProfileCn
 import ctrlWrapper from '../utils/ctrlWrapper.js';
 import { UpdateUserAvatarCntrl } from '../controllers/users/updateUserAvatarCntrl.js';
 import getUserByIdCntrl from '../controllers/users/getUserByIdCntrl.js';
-import { upload } from '../middlewares/upload.js';
+import { uploadAvatar } from '../middlewares/upload.js';
 import validateAvatar from '../middlewares/validateAvatar.js';
 import { UpdateUserAvatarSchema } from '../validation/UpdateUserAvatarShema.js';
 import { getAllUsersCntrl } from '../controllers/users/getAllUsersCntrl.js';
@@ -36,7 +36,7 @@ usersRouter.get('/:userId', isValidUserId, ctrlWrapper(getUserByIdCntrl));
 usersRouter.patch(
   '/avatar',
   authenticate,
-  upload.single('avatar'),
+  uploadAvatar.single('avatar'),
   validateAvatar(UpdateUserAvatarSchema),
   ctrlWrapper(UpdateUserAvatarCntrl),
 );

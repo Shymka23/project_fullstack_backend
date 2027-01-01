@@ -19,6 +19,7 @@ export const UpdateUserAvatarSchema = Joi.object({
         'number.max': 'File size must not exceed 500 kB',
         'any.required': 'Avatar file is required',
       }),
+    destination: Joi.string().required(),
     filename: Joi.string().required(),
     path: Joi.string().required(),
   }).required()

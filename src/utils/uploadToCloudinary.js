@@ -1,5 +1,5 @@
 import cloudinary from 'cloudinary';
-import fs from 'node:fs/promises';
+import { removeTemporaryUpload } from '../middlewares/upload.js';
 import getEnvVar from './getEnvVars.js';
 
 cloudinary.v2.config({
@@ -9,11 +9,13 @@ cloudinary.v2.config({
 });
 
 export const uploadToCloudinary = async (file) => {
-  const response = await cloudinary.v2.uploader.upload(file.path, {
-    folder: 'stories',
-    resource_type: 'image',
-  });
-
-  await fs.unlink(file.path);
-  return response.secure_url;
+  try {
+    const response = await cloudinary.v2.uploader.upload(file.path, {
+      folder: 'stories',
+      resource_type: 'image',
+    });
+    return response.secure_url;
+  } finally {
+    await removeTemporaryUpload(file);
+  }
 };

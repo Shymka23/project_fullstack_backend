@@ -3,7 +3,7 @@ const parseNumber = (number, defaultValue) => {
     if (!isString) return defaultValue;
     
     const parsedNumber = parseInt(number);
-    if (Number.isNaN(parsedNumber)) {
+    if (!Number.isSafeInteger(parsedNumber) || parsedNumber < 1) {
         return defaultValue;
     }
 
@@ -18,7 +18,7 @@ export default function parsePaginationParams(query) {
 
     return {
         page: parsedPage,
-        perPage: parsedPerPage,
+        perPage: Math.min(100, parsedPerPage),
     };
 };
 
