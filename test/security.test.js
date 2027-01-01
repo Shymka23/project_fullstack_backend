@@ -175,3 +175,55 @@ test('pagination rejects non-positive values and enforces a server-side maximum'
   assert.deepEqual(parsePaginationParams({ page: '-2', perPage: '0' }), { page: 1, perPage: 10 });
   assert.deepEqual(parsePaginationParams({ page: '1', perPage: '500000' }), { page: 1, perPage: 100 });
 });
+
+
+test('story image update requires ownership before calling external upload', async () => {
+  const { patchStoriesController } = await import('../src/controllers/stories/updateStoryCntrl.js');
+  const { StoriesCollection } = await import('../src/db/models/stories.js');
+  const { default: cloudinary } = await import('cloudinary');
+  const originalExists = StoriesCollection.exists;
+  const originalUpdate = StoriesCollection.findOneAndUpdate;
+  const originalUpload = cloudinary.v2.uploader.upload;
+  const ownerId = new Types.ObjectId(), storyId = new Types.ObjectId().toString();
+  const file = new URL('synthetic-story-update.jpg', tempPath);
+  const calls = [];
+  let authorized = false;
+  try {
+    StoriesCollection.exists = async (filter) => {
+      calls.push('ownership');
+      assert.deepEqual(filter, { _id: storyId, ownerId });
+      return authorized ? { _id: storyId } : null;
+    };
+    cloudinary.v2.uploader.upload = async () => {
+      calls.push('external upload');
+      return { secure_url: 'https://example.invalid/new-image.jpg' };
+    };
+    StoriesCollection.findOneAndUpdate = async (filter, payload) => {
+      calls.push('update');
+      assert.deepEqual(filter, { _id: storyId, ownerId });
+      assert.deepEqual(payload, { title: 'Updated', img: 'https://example.invalid/new-image.jpg' });
+      return { value: payload };
+    };
+    const req = { params: { storyId }, user: { _id: ownerId }, body: { title: 'Updated' }, file: { path: file } };
+    let error;
+    await fs.writeFile(file, Buffer.from([0xff, 0xd8, 0xff]));
+    await patchStoriesController(req, { json: () => assert.fail('denied request must not succeed') }, (err) => { error = err; });
+    assert.equal(error.status, 404);
+    assert.deepEqual(calls, ['ownership']);
+    await assert.rejects(fs.access(file), { code: 'ENOENT' });
+
+    authorized = true;
+    calls.length = 0;
+    await fs.writeFile(file, Buffer.from([0xff, 0xd8, 0xff]));
+    let response;
+    await patchStoriesController(req, { json: (body) => { response = body; } }, (err) => assert.fail(err));
+    assert.equal(response.status, 200);
+    assert.deepEqual(calls, ['ownership', 'external upload', 'update']);
+    await assert.rejects(fs.access(file), { code: 'ENOENT' });
+  } finally {
+    StoriesCollection.exists = originalExists;
+    StoriesCollection.findOneAndUpdate = originalUpdate;
+    cloudinary.v2.uploader.upload = originalUpload;
+    await fs.rm(file, { force: true });
+  }
+});
