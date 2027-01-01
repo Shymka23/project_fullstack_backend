@@ -7,6 +7,9 @@ import { TYPE_STORIES } from '../../constants/index.js';
 
 export default async function getMeByIdCntrl(req, res, next) {
   const { userId } = req.params;
+  if (!req.user?._id || !req.user._id.equals(userId)) {
+    return next(createHttpError(403, 'Access forbidden.'));
+  }
   const { page, perPage } = parsePaginationParams(req.query);
   const { storiesType } = parseStoryTypeParams(req.query);
 
@@ -15,12 +18,6 @@ export default async function getMeByIdCntrl(req, res, next) {
   if (!user) {
     next(createHttpError(404, 'User nor found'));
     return;
-  }
-
-  const isTheSameUser = user._id.equals(req.user._id);
-
-  if (!isTheSameUser) {
-    next(createHttpError(403, 'Access forbidden.'));
   }
 
   let filter = {};
@@ -37,7 +34,7 @@ export default async function getMeByIdCntrl(req, res, next) {
   const response = await getMyStories({ page, perPage, filter, filterAll });
 
   if (response?.totalItems === 0) {
-    res.json({
+    return res.json({
       status: 200,
       message:
         storiesType === TYPE_STORIES.OWN

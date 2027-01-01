@@ -58,3 +58,7 @@ responses:
     description: Unauthorized (missing or invalid token in cookies)
   '404':
     description: User not found
+  '413':
+    description: Image exceeds the 500 KiB upload limit
+  '415':
+    description: Unsupported image type or invalid image signature

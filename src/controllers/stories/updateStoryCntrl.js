@@ -13,11 +13,6 @@ export const patchStoriesController = async (req, res, next) => {
     photoUrl = await uploadToCloudinary(photo);
   }
 
-  console.log('PATCH storyId:', storyId);
-  console.log('PATCH userId:', req.user._id);
-  console.log('PATCH body:', req.body);
-  console.log('PATCH photoUrl:', photoUrl);
-
   const result = await updateStory(
     storyId,
     {

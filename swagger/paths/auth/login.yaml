@@ -31,10 +31,10 @@ responses:
       Set-Cookie:
         description: >
           HTTP-only cookie with session or refresh token.
-          Example: `Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=None`
+          Example: `Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Lax`
         schema:
           type: string
-          example: sessionId=abc123; HttpOnly; Secure; SameSite=None
+          example: sessionId=abc123; HttpOnly; Secure; SameSite=Lax
     content:
       application/json:
         schema:
@@ -78,7 +78,5 @@ responses:
     $ref: ../../components/responses/400.yaml
   '401':
     $ref: ../../components/responses/401.yaml
-  '404':
-    $ref: ../../components/responses/404.yaml
   '500':
     $ref: ../../components/responses/500.yaml

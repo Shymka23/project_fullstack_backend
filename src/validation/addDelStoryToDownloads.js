@@ -6,6 +6,6 @@ export const addDelStoryToDownloadsSchema = Joi.object({
     if (value && !isValidObjectId(value)) {
       return helper.message('Story id should be a valid mongo id');
     }
-    return true;
-  }),
+    return value;
+  }).required(),
 });

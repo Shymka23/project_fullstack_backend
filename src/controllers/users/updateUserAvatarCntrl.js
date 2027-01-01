@@ -18,7 +18,7 @@ export const UpdateUserAvatarCntrl = async (req, res, next) => {
     res.json({
       status: 200,
       message: 'Avatar updated successfully',
-      data: { avatarURL: updatedUser.avatarURL },
+      data: { avatarURL: updatedUser.avatarUrl },
     });
   } catch (error) {
     next(error);

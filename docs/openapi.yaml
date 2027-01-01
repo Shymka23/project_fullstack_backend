@@ -55,7 +55,7 @@ paths:
   # ендпоінти по роботі з користувачами за ID
   /users/me/{id}:
     get:
-      $ref: '../swagger/paths/users/Me/{id}/get.yaml'
+      $ref: '../swagger/paths/users/me/{id}/get.yaml'
   /users/{id}:
     get:
       $ref: '../swagger/paths/users/{id}/get.yaml'

@@ -9,9 +9,7 @@ import router from './routers/index.js';
 import { swaggerDocs } from './middlewares/swaggerDocs.js';
 import cookieParser from 'cookie-parser';
 
-const PORT = Number(getEnvVar('PORT') || 8080);
-
-export default function setupServer() {
+export function createApp() {
   const app = express();
 
   app.use('/api-docs', swaggerDocs());
@@ -27,10 +25,10 @@ export default function setupServer() {
   app.use(cookieParser());
 
   const logger = pino({
-    transport: {
-      target: 'pino-pretty',
-      options: { colorize: true },
-    },
+    redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+    ...(process.env.NODE_ENV === 'production' ? {} : {
+      transport: { target: 'pino-pretty', options: { colorize: true } },
+    }),
   });
 
   app.use(pinoHttp({ logger }));
@@ -45,7 +43,12 @@ export default function setupServer() {
 
   app.use(errorHandler);
 
-  app.listen(PORT, (error) => {
+  return app;
+}
+
+export default function setupServer() {
+  const PORT = Number(getEnvVar('PORT', '8080'));
+  return createApp().listen(PORT, (error) => {
     if (error) {
       throw error;
     }
